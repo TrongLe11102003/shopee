@@ -1,4 +1,5 @@
 package com.example.shopee.entity;
+import com.example.shopee.enums.Gender;
 import jakarta.persistence.*;
 import lombok.*;
 import org.jspecify.annotations.Nullable;
@@ -30,6 +31,18 @@ public class User {
 
     @Column(name = "last_name")
     private String lastName;
+
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
+
+    private boolean isActive;
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "user_roles",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_name")
+    )
+    private Set<Role> roles;
 
     private LocalDate dob;
 
