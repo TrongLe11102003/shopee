@@ -20,9 +20,9 @@ public class CustomJwtDecoder implements JwtDecoder {
     @NonFinal
     @Value("${jwt.signerKey}")
     private String signerKey;
-
-    @Autowired
-    private AuthenticationService authenticationService;
+//
+//    @Autowired
+//    private AuthenticationService authenticationService;
 
     private NimbusJwtDecoder nimbusJwtDecoder = null;
 
