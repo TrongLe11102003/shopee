@@ -19,6 +19,7 @@ public class ProductController {
 
     @PostMapping
     public ApiResponse<Product> createProduct(@RequestBody Product request) {
+
         return ApiResponse.<Product>builder()
                 .result(productService.createProduct(request))
                 .build();
@@ -28,6 +29,13 @@ public class ProductController {
     public ApiResponse<List<Product>> getAllProducts() {
         return ApiResponse.<List<Product>>builder()
                 .result(productService.getAllProducts())
+                .build();
+    }
+
+    @GetMapping("/{id}")
+    public ApiResponse<Product> getProductDetail(@PathVariable Long id) {
+        return ApiResponse.<Product>builder()
+                .result(productService.getProductDetail(id))
                 .build();
     }
 }

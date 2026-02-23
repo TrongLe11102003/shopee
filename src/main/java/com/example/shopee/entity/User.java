@@ -1,29 +1,32 @@
 package com.example.shopee.entity;
 import com.example.shopee.enums.Gender;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import org.jspecify.annotations.Nullable;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
-
 @Entity
-@Getter
-@Setter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Table(name = "users")
+@Getter @Setter @Builder
+@NoArgsConstructor @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "username", unique = true, columnDefinition = "VARCHAR(50) COLLATE utf8mb4_unicode_ci")
+    @Column(unique = true, length = 50)
     private String username;
 
+    @JsonIgnore
+    @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @Column(unique = true, length = 100)
     private String email;
 
     @Column(name = "first_name")
@@ -35,7 +38,11 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Gender gender;
 
-    private boolean isActive;
+    @Column(name = "is_active")
+    private boolean isActive = true;
+
+    private LocalDate dob;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "user_roles",
@@ -44,7 +51,7 @@ public class User {
     )
     private Set<Role> roles;
 
-    private LocalDate dob;
-
-
+    @OneToMany(mappedBy = "user")
+    @JsonIgnore
+    private List<Shop> shops;
 }

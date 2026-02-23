@@ -2,7 +2,9 @@ package com.example.shopee.repository;
 
 
 import com.example.shopee.entity.ProductSku;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -21,4 +23,8 @@ public interface ProductSkuRepository extends JpaRepository<ProductSku, Long> {
     Integer getStockQuantityById(@Param("id") Long id);
 
     List<ProductSku> findByActiveTrue();
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT s FROM ProductSku s WHERE s.id = :id")
+    Optional<ProductSku> findByIdWithLock(Long id);
 }

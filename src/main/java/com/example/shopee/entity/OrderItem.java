@@ -1,13 +1,10 @@
 package com.example.shopee.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.Builder;
-
-import jakarta.persistence.Id;
+import lombok.*;
 import java.math.BigDecimal;
+
 @Entity
 @Table(name = "order_items")
 @Data
@@ -19,14 +16,16 @@ public class OrderItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)
+    @JsonIgnore
     private Order order;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_sku_id", nullable = false)
     private ProductSku productSku;
 
     private Integer quantity;
+
     private BigDecimal priceAtPurchase;
 }

@@ -1,7 +1,6 @@
 package com.example.shopee.entity;
 
 import com.example.shopee.enums.OrderStatus;
-import com.example.shopee.entity.Shop;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -26,26 +25,27 @@ public class Order {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shop_id", nullable = false)
     private Shop shop;
 
-    @Column(name = "shipping_address_snapshot", columnDefinition = "TEXT", nullable = false)
-    private String shippingAddressSnapshot;
+    @Column(columnDefinition = "TEXT", nullable = false)
+    private String shippingAddress;
+
+    private String phoneNumber;
 
     private BigDecimal totalAmount;
     private BigDecimal shippingFee;
-    private BigDecimal discountAmount;
     private BigDecimal finalAmount;
 
     private String paymentMethod;
 
     @Enumerated(EnumType.STRING)
-    private OrderStatus status = OrderStatus.PENDING;
+    private OrderStatus status;
 
     @Column(columnDefinition = "TEXT")
     private String note;
@@ -56,6 +56,6 @@ public class Order {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items;
 }

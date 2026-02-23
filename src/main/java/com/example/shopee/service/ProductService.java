@@ -6,6 +6,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -15,7 +16,15 @@ import java.util.List;
 public class ProductService {
     ProductRepository productRepository;
 
+    @Transactional
     public Product createProduct(Product request) {
+
+        if (request.getSkus() != null && !request.getSkus().isEmpty()) {
+            request.getSkus().forEach(sku -> {
+                sku.setProduct(request);
+            });
+        }
+
         return productRepository.save(request);
     }
 
@@ -23,8 +32,12 @@ public class ProductService {
         return productRepository.findAll();
     }
 
-    public Product getProductById(String id) {
-        return productRepository.findById(id)
+    public Product getProductById(Long id) {
+        return productRepository.findById(String.valueOf(id))
                 .orElseThrow(() -> new RuntimeException("Product not found"));
+    }
+    public Product getProductDetail(Long id) {
+        return productRepository.findDetailById(id)
+                .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại với ID: " + id));
     }
 }

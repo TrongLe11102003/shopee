@@ -42,5 +42,12 @@ public class CartController {
                 .result(cartItemService.getMyCart(user.getId()))
                 .build();
     }
+    @DeleteMapping("/{cartItemId}")
+    public ApiResponse<String> removeFromCart(@PathVariable Long cartItemId) {
+        cartItemService.removeFromCart(cartItemId);
+        return ApiResponse.<String>builder()
+                .result("Đã xóa sản phẩm khỏi giỏ hàng")
+                .build();
+    }
 
 }

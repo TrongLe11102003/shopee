@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -23,7 +22,6 @@ public class CartItemService {
 
     @Transactional
     public CartItem addToCart(User user, Long skuId, Integer quantity) {
-        // 1. Kiểm tra tồn kho từ ProductSkuRepository
         ProductSku sku = skuRepository.findById(skuId)
                 .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
 
@@ -31,20 +29,23 @@ public class CartItemService {
             throw new RuntimeException("Số lượng trong kho không đủ");
         }
 
-        // 2. Tìm item đã có trong giỏ hàng
-        return cartItemRepository.findByUserIdAndProductSkuId(user.getId(), skuId)
-                .map(item -> {
-                    item.setQuantity(item.getQuantity() + quantity);
-                    return cartItemRepository.save(item);
-                })
-                .orElseGet(() -> cartItemRepository.save(CartItem.builder()
+
+        CartItem cartItem = cartItemRepository.findByUserIdAndProductSkuId(user.getId(), skuId)
+                .orElseGet(() -> CartItem.builder()
                         .user(user)
                         .productSku(sku)
-                        .quantity(quantity)
-                        .build()));
+                        .quantity(0)
+                        .build());
+
+        cartItem.setQuantity(cartItem.getQuantity() + quantity);
+        return cartItemRepository.saveAndFlush(cartItem);
     }
 
     public List<CartItem> getMyCart(Long userId) {
         return cartItemRepository.findAllByUserIdWithSku(userId);
+    }
+
+    public void removeFromCart(Long cartItemId) {
+        cartItemRepository.deleteById(cartItemId);
     }
 }
